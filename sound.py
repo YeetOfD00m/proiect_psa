@@ -1,0 +1,43 @@
+import librosa
+import numpy
+
+TEST_MUSIC_PATH = 'E:\\Users\\Suseranul\\Downloads\\(3DS Music) Find Mii II - Title.mp3'
+
+SAMPLE_RATE = 44100
+
+def load_audio(file_path, sample_rate=SAMPLE_RATE):
+    sound, sr = librosa.load(file_path, sr=sample_rate)
+    return sound, sr
+
+
+def compute_pyin(sound, sr):
+    pyin_f0, voiced_flag, voiced_probs = librosa.pyin(y=sound, sr=sr, fmin=45, fmax=20000)
+    return pyin_f0, voiced_flag, voiced_probs
+
+def clean_pyin(pyin_f0): # replace NaN values with the last known not-NaN value in the array
+    last_known_freq = 0
+    for i in range(len(pyin_f0)):
+        if numpy.isnan(pyin_f0[i]):
+            if last_known_freq != 0: # skip if last_known_freq is still 0, meaning we haven't found a valid frequency yet
+                pyin_f0[i] = last_known_freq
+        else:
+            if last_known_freq == 0: # first valid frequency found
+                for j in range(i, -1, -1): # backfill the frequencies
+                    if numpy.isnan(pyin_f0[j]):
+                        pyin_f0[j] = pyin_f0[i]
+            last_known_freq = pyin_f0[i] # set last known frequency to new value
+    return pyin_f0
+
+def hz_to_notes(pyin_f0_clean):
+    notes = librosa.hz_to_note(pyin_f0_clean)
+    return notes
+
+# combine everything into a function with a single input parameter for the file path
+# and the fundamental note data as output
+def get_fundamental_notes(file_path, sample_rate=SAMPLE_RATE):
+    sound, sr = load_audio(file_path, sample_rate)
+    pyin_f0, voiced_flag, voiced_probs = compute_pyin(sound, sr)
+    pyin_f0_clean = clean_pyin(pyin_f0)
+    notes = hz_to_notes(pyin_f0_clean)
+    # the soundwave itself for plotting, the fundamental notes and the sample rate for refreshing values on the app
+    return notes, sound, sr   
