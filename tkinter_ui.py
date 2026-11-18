@@ -18,6 +18,7 @@ HEIGHT = 960
 background_color = "navyblue"
 song_text = None
 mid_frm = None
+song_is_playing = False
 
 def run():
     root = Tk()
@@ -47,8 +48,9 @@ def run():
 
     select_btn = ttk.Button(bttn_frm, text="Select Song", command=select_song).grid(row=0, column=0, padx=10, pady=10)
     play_btn = ttk.Button(bttn_frm, text="Play", command=play_song).grid(row=0, column=1, padx=10, pady=10)
-    pause_btn = ttk.Button(bttn_frm, text="Pause").grid(row=0, column=2, padx=10, pady=10)
-    quit_btn = ttk.Button(bttn_frm, text="Quit", command=root.destroy).grid(row=0, column=3, padx=10, pady=10)
+    pause_btn = ttk.Button(bttn_frm, text="Pause", command=pause_song).grid(row=0, column=2, padx=10, pady=10)
+    stop_btn = ttk.Button(bttn_frm, text="Stop", command=stop_song).grid(row=0, column=3, padx=10, pady=10)
+    quit_btn = ttk.Button(bttn_frm, text="Quit", command=root.destroy).grid(row=0, column=4, padx=10, pady=10)
     root.mainloop()
 
 def set_song_text(text):
@@ -101,18 +103,37 @@ def set_fundamental_note_text(note):
 
 def play_song(): # plays the currently loaded song
     if sound.current_song_path is not None:
-        sound.play_audio(sound.current_song_path)  # Play the currently loaded song
+        if sound.song_state == sound.SongState.PAUSED:
+            sound.unpause_audio()  # Unpause the currently loaded song
+        elif sound.song_state == sound.SongState.STOPPED:
+            sound.play_audio(sound.current_song_path)  # Play the currently loaded song
     else: # no loaded song, display an error message
-        global mid_frm
-        for widget in mid_frm.winfo_children():
-            if isinstance(widget, ttk.Label):
-                widget.destroy()
-        error_label = ttk.Label(mid_frm, text="No song loaded to play.", font=("Arial", 20), 
-                                background=background_color, foreground="white")
-        error_label.pack(pady=10)
+        error_message("No song loaded to play.")
+
+def pause_song(): # pauses the currently loaded song
+    if sound.current_song_path is not None:
+        sound.pause_audio()  # Pause the currently loaded song
+    else: # no loaded song, display an error message
+        error_message("No song loaded to pause.")
+
+def stop_song(): # stops the currently loaded song
+    if sound.current_song_path is not None:
+        sound.stop_audio()  # Stop the currently loaded song
+    else: # no loaded song, display an error message
+        error_message("No song loaded to stop.")
+
+def error_message(message):
+    global mid_frm
+    for widget in mid_frm.winfo_children():
+        if isinstance(widget, ttk.Label):
+            widget.destroy()
+    error_label = ttk.Label(mid_frm, text=message, font=("Arial", 20), 
+                            background=background_color, foreground="white")
+    error_label.pack(pady=10)
 
 def clear_canvas():
     global mid_frm
     for widget in mid_frm.winfo_children():
         widget.destroy()
     mid_frm.update()
+

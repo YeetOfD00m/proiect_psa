@@ -1,12 +1,21 @@
+import enum
+
 import librosa
 import numpy
 import pygame
 
 TEST_MUSIC_PATH = 'E:\\Users\\Suseranul\\Downloads\\(3DS Music) Find Mii II - Title.mp3'
-
 SAMPLE_RATE = 44100
+
+class SongState(enum.Enum):
+    STOPPED = 0
+    PLAYING = 1
+    PAUSED = 2
+
 current_song = None
 current_song_path = None
+song_state = SongState.STOPPED
+
 
 def load_audio(file_path, sample_rate=SAMPLE_RATE):
     sound, sr = librosa.load(file_path, sr=sample_rate)
@@ -47,9 +56,26 @@ def get_fundamental_notes(file_path, sample_rate=SAMPLE_RATE):
 
 def play_audio(file_path):
     pygame.mixer.init()  # Initialize the mixer module
-    
+
+    global current_song
+    current_song = pygame.mixer.Sound(file_path)
+    current_song.play()
+    global song_state
+    song_state = SongState.PLAYING  # Update the song state to PLAYING
+
+def pause_audio():
+    pygame.mixer.pause()  # Pause the current song if it's playing
+    global song_state
+    song_state = SongState.PAUSED  # Update the song state to PAUSED
+
+def unpause_audio():
+    pygame.mixer.unpause()  # Unpause the current song if it's paused
+    global song_state
+    song_state = SongState.PLAYING  # Update the song state to PLAYING
+
+def stop_audio():
     global current_song
     if current_song is not None:
         current_song.stop()  # Stop the current song if it's playing
-    current_song = pygame.mixer.Sound(file_path)
-    current_song.play()
+    global song_state
+    song_state = SongState.STOPPED  # Update the song state to STOPPED
