@@ -4,6 +4,7 @@ import numpy
 TEST_MUSIC_PATH = 'E:\\Users\\Suseranul\\Downloads\\(3DS Music) Find Mii II - Title.mp3'
 
 SAMPLE_RATE = 44100
+current_song = None
 
 def load_audio(file_path, sample_rate=SAMPLE_RATE):
     sound, sr = librosa.load(file_path, sr=sample_rate)
