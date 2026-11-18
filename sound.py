@@ -1,10 +1,12 @@
 import librosa
 import numpy
+import pygame
 
 TEST_MUSIC_PATH = 'E:\\Users\\Suseranul\\Downloads\\(3DS Music) Find Mii II - Title.mp3'
 
 SAMPLE_RATE = 44100
 current_song = None
+current_song_path = None
 
 def load_audio(file_path, sample_rate=SAMPLE_RATE):
     sound, sr = librosa.load(file_path, sr=sample_rate)
@@ -42,3 +44,12 @@ def get_fundamental_notes(file_path, sample_rate=SAMPLE_RATE):
     notes = hz_to_notes(pyin_f0_clean)
     # the soundwave itself for plotting, the fundamental notes and the sample rate for refreshing values on the app
     return notes, sound, sr   
+
+def play_audio(file_path):
+    pygame.mixer.init()  # Initialize the mixer module
+    
+    global current_song
+    if current_song is not None:
+        current_song.stop()  # Stop the current song if it's playing
+    current_song = pygame.mixer.Sound(file_path)
+    current_song.play()

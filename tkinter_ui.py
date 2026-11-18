@@ -59,6 +59,7 @@ def search_in_file_explorer():
     # Open file dialog to select a song
     song_path = filedialog.askopenfilename(filetypes=[("Audio Files", "*.mp3 *.wav")])
     if song_path:
+        sound.current_song_path = song_path  # Store the selected song path in sound.py
         path_split = song_path.split('/')
         return path_split[-1], song_path  # Return the file name and the full path
     return None
@@ -99,9 +100,13 @@ def set_fundamental_note_text(note):
     note_label.pack(pady=10)
 
 def play_song(): # plays the currently loaded song
-    if sound.current_song is not None:
-        sound.current_song.stop()  # Stop the current song if it's playing
-    else: # no loaded song
+    if sound.current_song_path is not None:
+        sound.play_audio(sound.current_song_path)  # Play the currently loaded song
+    else: # no loaded song, display an error message
+        global mid_frm
+        for widget in mid_frm.winfo_children():
+            if isinstance(widget, ttk.Label):
+                widget.destroy()
         error_label = ttk.Label(mid_frm, text="No song loaded to play.", font=("Arial", 20), 
                                 background=background_color, foreground="white")
         error_label.pack(pady=10)
