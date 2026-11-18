@@ -48,9 +48,13 @@ def hz_to_notes(pyin_f0_clean):
 # and the fundamental note data as output
 def get_fundamental_notes(file_path, sample_rate=SAMPLE_RATE):
     sound, sr = load_audio(file_path, sample_rate)
+    print(f"Sound length: {len(sound)}, Sample rate: {sr}")
     pyin_f0, voiced_flag, voiced_probs = compute_pyin(sound, sr)
+    print(f"pyin_f0 length: {len(pyin_f0)}")
     pyin_f0_clean = clean_pyin(pyin_f0)
+    print(f"pyin_f0_clean length: {len(pyin_f0_clean)}")
     notes = hz_to_notes(pyin_f0_clean)
+    print(f"notes length: {len(notes)}")
     # the soundwave itself for plotting, the fundamental notes and the sample rate for refreshing values on the app
     return notes, sound, sr   
 
